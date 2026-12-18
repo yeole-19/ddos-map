@@ -2,5 +2,6 @@
 .venv/
 __pycache__/
 *.db
-blacklist_sample.json
+*_sample.json
 sample_blacklist.json
+*.mmdb
