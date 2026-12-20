@@ -2,8 +2,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import sqlite3
 from pathlib import Path
+import joblib
+import pandas as pd
 
 DB_PATH = Path(__file__).resolve().parent/"ddos_data.db"
+MODEL_PATH = Path(__file__).resolve().parent/"risk_model.joblib"
+
+model = joblib.load(MODEL_PATH)
 
 app = FastAPI()
 
@@ -37,8 +42,19 @@ async def get_attacks(limit: int = 500):
         print("Successfully connected to SQLite")
         cursor.execute(query, (limit,))
         rows = cursor.fetchall()
+        if not rows:
+            return []
         lst = [dict(row) for row in rows]
         cursor.close()
+        df = pd.DataFrame(lst)
+
+        dt = pd.to_datetime(df["last_reported_at"], errors="coerce")
+        features = df[["latitude", "longitude", "country_code"]].copy()
+        features["hour"] = dt.dt.hour
+        features["day_of_week"] = dt.dt.day_of_week
+
+        df["is_anomaly"] = model.predict(features).astype(int)
+        return df.to_dict(orient="records")
 
     except sqlite3.Error as error:
         print("Error while connecting to SQLite:", error)

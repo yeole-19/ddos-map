@@ -15,7 +15,10 @@ async function loadAttacks() {
             .pointLat('latitude')
             .pointLng('longitude')
             .pointColor(d => {
-                if (d.abuse_score >= 90) {
+                if (d.is_anomaly === -1){
+                    return '#c084fc'
+                }
+                else if (d.abuse_score >= 90) {
                     return '#ff2e2e'
                 }
                 else if(d.abuse_score >= 70) {
@@ -26,11 +29,13 @@ async function loadAttacks() {
                 }
             })
             .pointAltitude(d => {
+                if (d.is_anomaly === -1) {
+                    return (0.15)
+                }
                 return (0.02 + (d.abuse_score / 100) * 0.08)
             })
             .pointRadius(0.25)
-            .pointLabel(d => `<b>${d.ip_address}</b><br/>${d.city}, ${d.country_code}<br/>Score: ${d.abuse_score}`);
-        
+            .pointLabel(d => `${d.is_anomaly === -1 ? '<b style="color:#c084fc;">⚠ ML Anomaly</b><br/>' : ''}<b>${d.ip_address}</b><br/>${d.city}, ${d.country_code}<br/>Score: ${d.abuse_score}`)        
         const arcs = result.slice(0, 30).map(d => ({
             startLat: d.latitude,
             startLng: d.longitude,
