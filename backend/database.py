@@ -1,12 +1,15 @@
 import sqlite3
 import json
+from pathlib import Path
+
+DB_PATH = Path(__file__).resolve().parent/"ddos_path.db"
 
 # Initializing the database
 def init_db():
     sqliteConnection = None
 
     try:
-        sqliteConnection = sqlite3.connect("ddos_data.db")
+        sqliteConnection = sqlite3.connect(DB_PATH)
         abuse_table_query = '''CREATE TABLE IF NOT EXISTS abuseData (
                                     ip_address TEXT PRIMARY KEY,
                                     country_code TEXT,
@@ -46,7 +49,7 @@ def save_abuse_ips(ip_list):
     sqliteConnection = None
 
     try:
-        sqliteConnection = sqlite3.connect("ddos_data.db")
+        sqliteConnection = sqlite3.connect(DB_PATH)
         abuse_insert_query = '''INSERT INTO abuseData (ip_address, country_code, abuse_score, last_reported_at)
                                 VALUES (?, ?, ?, ?)
                                 ON CONFLICT (ip_address) DO UPDATE SET
@@ -76,7 +79,7 @@ def save_cloudflare_trends(trends_list):
     sqliteConnection = None
 
     try:
-        sqliteConnection = sqlite3.connect("ddos_data.db")
+        sqliteConnection = sqlite3.connect(DB_PATH)
         cloudflare_insert_query = '''INSERT INTO cloudflareData (country_code, country_name, rank, attack_share)
                                 VALUES (?, ?, ?, ?)
                                 ON CONFLICT (country_code) DO UPDATE SET
@@ -102,7 +105,7 @@ def get_abuse_ips(limit=10):
     sqliteConnection = None
 
     try:
-        sqliteConnection = sqlite3.connect("ddos_data.db")
+        sqliteConnection = sqlite3.connect(DB_PATH)
         abuse_ips = '''SELECT ip_address, country_code, abuse_score, last_reported_at
                     FROM abuseData LIMIT ?;'''
 
@@ -131,7 +134,7 @@ def get_cloudflare_trends():
     sqliteConnection = None
     
     try:
-        sqliteConnection = sqlite3.connect("ddos_data.db")
+        sqliteConnection = sqlite3.connect(DB_PATH)
         cloudflare_trends = '''SELECT * FROM cloudflareData ORDER BY rank ASC'''
     
         cursor = sqliteConnection.cursor()

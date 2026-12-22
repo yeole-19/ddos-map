@@ -1,6 +1,10 @@
 import geoip2.database
 import geoip2.errors
 import sqlite3
+from pathlib import Path
+
+DB_PATH = Path(__file__).resolve().parent/"ddos_data.db"
+GEOIP_PATH = Path(__file__).resolve().parent/"GeoLite2-City.mmdb"
 
 def get_coordinates(ip_address, reader):
     try:
@@ -15,7 +19,7 @@ def get_coordinates(ip_address, reader):
 def enrich_abuse_ips():
     connect = None
     try:
-        connect = sqlite3.connect("ddos_data.db")
+        connect = sqlite3.connect(DB_PATH)
         enrich_query = '''UPDATE abuseData
                         SET latitude = ?, longitude = ?, city = ?
                         WHERE ip_address = ?;'''
@@ -28,7 +32,7 @@ def enrich_abuse_ips():
         cursor.execute(get_ip_query)
         rows = cursor.fetchall()
         updates = []
-        with geoip2.database.Reader('GeoLite2-City.mmdb') as reader:
+        with geoip2.database.Reader(GEOIP_PATH) as reader:
             for row in rows:
                 updates.append(get_coordinates(row[0], reader))
         cursor.executemany(enrich_query, updates)

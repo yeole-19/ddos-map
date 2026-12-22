@@ -22,3 +22,7 @@ body{
     padding: 5px;
     color: antiquewhite;
 }
+
+.trendsPanel p{
+    font-size: 10px;
+}

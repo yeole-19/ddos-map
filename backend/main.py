@@ -4,13 +4,26 @@ import sqlite3
 from pathlib import Path
 import joblib
 import pandas as pd
+from contextlib import asynccontextmanager
+from apscheduler.schedulers.background import BackgroundScheduler
+from scheduler_job import refresh_threat_data
 
 DB_PATH = Path(__file__).resolve().parent/"ddos_data.db"
 MODEL_PATH = Path(__file__).resolve().parent/"risk_model.joblib"
 
 model = joblib.load(MODEL_PATH)
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler = BackgroundScheduler()
+    scheduler.add_job(refresh_threat_data, "interval", hours=6)
+    scheduler.start()
+    print("[Scheduler] Started - refreshing every 6 hours.")
+    yield
+    scheduler.shutdown()
+    print("[Scheduler] Shut down.")
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
